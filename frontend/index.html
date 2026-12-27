@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustChain AI Agent Network — Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>TrustChain AI Agent Network</h1>
+        <p class="subtitle">Synthetic hackathon demo: discovery, 3-agent teamwork, human kill-switch, and 3 attacks</p>
+      </div>
+      <span id="network-status" class="badge badge-ok">ACTIVE</span>
+    </header>
+
+    <section class="controls">
+      <button id="btn-discover" type="button">Discover Partner</button>
+      <button id="btn-task" type="button">Run 3-Agent Task</button>
+      <button id="btn-kill" type="button" class="danger">Toggle Kill Switch (exec-1)</button>
+      <button id="btn-attacks" type="button" class="accent">Run 3 Attacks</button>
+      <button id="btn-reset" type="button" class="ghost">Reset Demo</button>
+    </section>
+
+    <section id="agents-grid" class="grid"></section>
+
+    <section class="panel">
+      <h2>Attack Outcomes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Attack</th>
+            <th>Status</th>
+            <th>Reason</th>
+            <th>exec-1 Rep</th>
+            <th>Honest Gap</th>
+          </tr>
+        </thead>
+        <tbody id="attacks-body">
+          <tr><td colspan="5" class="muted">Click "Run 3 Attacks" to execute the suite.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Audit Trace (JSON)</h2>
+      <pre id="trace-log">[]</pre>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
