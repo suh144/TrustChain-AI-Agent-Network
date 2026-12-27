@@ -1,29 +1,25 @@
 # TrustChain AI Agent Network — Architecture
 
 ## Overview
-TrustChain-AI-Agent-Network separates **off-chain agent execution & verification** (Python) from **on-chain identity, task anchoring, and reputation state** (Solidity).
+TrustChain AI Agent Network uses a layered hybrid architecture to separate **off-chain execution and verification** (Python + SQLite) from **on-chain identity, task anchoring, and reputation state** (Solidity). The design borrows lightweight Enterprise Architecture (EA) governance principles—layering, separation of duties, traceability, and Architecture Decision Records (ADRs)—without adding heavy enterprise infrastructure during hackathon grading.
 
-## Components
-- **Backend (`backend/`)**
-  - `agents/executor.py`: Runs a task prompt, builds a canonical JSON payload, and computes a SHA-256 `output_hash` (`0x`-prefixed).
-  - `agents/validator.py`: Recomputes the canonical SHA-256 hash to verify integrity, checks for non-empty output, and returns a `ValidationDecision`.
-  - `agents/coordinator.py`: Orchestrates `ExecutorAgent` -> `ValidatorAgent` cycles and stores history by `task_id`.
-  - `main.py`: Minimal CLI smoke runner (`demo-1`).
-- **Blockchain (`blockchain/contracts/AgentRegistry.sol`)**
-  - Tracks `Role` (`Executor`, `Validator`), `Agent` (`account`, `role`, `reputation`, `active`), and `TaskRecord` (`taskId`, `executor`, `validator`, `outputHash`, `approved`, `finalized`).
-  - Enforces `onlyOwner` registration and `onlyValidator` finalization, adjusting executor reputation (`+10` on approval, `-25` clamped at `0` on rejection).
-- **Frontend (`frontend/`)**
-  - Static UI placeholders (`index.html`, `style.css`, `script.js`) for inspecting tasks, hashes, and verdicts.
-- **Tests (`tests/`)**
-  - `test_impersonation.py`, `test_fake_reviews.py`, and `test_bad_work.py`.
+## Layered Architecture
+- **Discovery & Policy Layer (`backend/registry.py`)**: Tracks agent metadata (`agent_id`, `address`, `role`, `owner`, `capabilities`, `allowed_actions`, `reputation`, `paused`) and filters eligible partners for tasks.
+- **Orchestration & Execution Layer (`backend/agents/coordinator.py`, `executor.py`, `validator.py`, `main.py`)**: Routes work across Coordinator, Executor, and Validator roles, builds canonical payloads, computes `0x`-prefixed SHA-256 hashes, and enforces non-empty / hash-match checks.
+- **Persistence & Audit Layer (`backend/storage.py`)**: Stores `agents`, `tasks`, `reviews`, and hash-chained `audit_events` in SQLite with atomic updates, idempotent task finalization, and `verify_audit_chain()` tamper detection.
+- **On-Chain Attestation Layer (`blockchain/contracts/AgentRegistry.sol`)**: Models roles, agent records, task anchors, and reputation adjustments (`+10` / `-25` clamped at `0`) as an accountability reference.
+- **Control & Presentation Layer (`frontend/index.html`, `script.js`, `style.css`)**: Client-side demo console for inspecting discovery, kill-switch toggles, attack outcomes, and audit traces using synthetic data.
+- **Verification Layer (`tests/`)**: `pytest` checks covering bad work, fake-review identity recording, impersonation hash tampering, and SQLite audit-chain tamper detection.
 
-## Trust Boundaries
-| Boundary | What Lives Here | Why |
+## Governance & Trust Boundaries
+| Boundary / Control | Current Implementation | Gap / Honest Limitation |
 | --- | --- | --- |
-| **Off-chain (Python)** | Prompt execution, payload construction, SHA-256 hashing, rule/schema validation | Keeps compute and iteration fast; avoids storing raw prompts/outputs on-chain |
-| **On-chain (Solidity)** | Agent role registration, task ID anchoring, validator finalization, reputation & slashing | Provides tamper-evident accountability across untrusted participants |
+| **Separation of duties** | Distinct Executor, Validator, and Coordinator roles; `onlyValidator` / `onlyOwner` in contract | Off-chain calls are not yet bound to hardware/wallet signatures |
+| **Human-in-the-loop override** | `paused` kill-switch persisted in SQLite + UI toggle | No RBAC, MFA, or multi-approver sign-off |
+| **Auditability & integrity** | Append-only `audit_events` with `prev_hash` / `event_hash` chain and `tasks` / `reviews` tables | Local SQLite only; no distributed SIEM or WORM storage |
+| **Incentive & Sybil defense** | Reputation deltas and `reviews` tracking with `verified_validator` flag | No stake slashing or stake-weighted quorum yet |
 
-## Threat Model & Current Mitigations
-- **Impersonation / payload tampering:** `ValidatorAgent` recomputes the canonical JSON SHA-256 hash and rejects mismatches (`"Hash mismatch"`). *Gap:* Cryptographic signatures (e.g., EIP-712 / account binding) are not yet enforced off-chain.
-- **Fake / unverified reviews:** `AgentRegistry.sol` gates `finalizeTask` with `onlyValidator`, and `CoordinatorAgent` records `validator_address`. *Gap:* Multi-validator quorum / collusive-review defenses are not yet implemented.
-- **Bad / empty work:** `ValidatorAgent` rejects blank outputs (`"Empty output"`), and `AgentRegistry.sol` penalizes rejected tasks (`-25` reputation). *Gap:* Semantic/rubric checks and stake slashing (ETH/token lockup) are future work.
+## Architecture Decision Records (ADRs)
+- **ADR-01 — SQLite over PostgreSQL for grading:** Chosen for zero-server setup, deterministic local runs, and transactional audit logging. Multi-node PostgreSQL is left out for target-state scaling.
+- **ADR-02 — Hash anchoring over full on-chain payloads:** Keeps prompts/outputs off-chain while anchoring integrity checks; cryptographic signing (e.g., EIP-712) and production RPC deployment are left out.
+- **ADR-03 — Client-side demo UI:** Avoids live API/auth failures during judging; explicitly mirrors the Python/SQLite state model rather than acting as a separate backend service.
