@@ -1,0 +1,19 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / Hardhat
+node_modules/
+cache/
+artifacts/
+typechain-types/
+
+# Env & local state
+.env
+.env.*
+!.env.example
