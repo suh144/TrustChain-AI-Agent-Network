@@ -1,0 +1,59 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrustChain AI Agent Network — Demo Console</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>TrustChain AI Agent Network</h1>
+      <p class="subtitle">Local EA governance console (simulated mirror of Python/SQLite + Solidity state)</p>
+    </div>
+    <div class="actions">
+      <button id="btn-reset" type="button">Reset Seed</button>
+      <button id="btn-verify-chain" type="button">Verify Audit Chain</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>1. Agent Discovery &amp; Kill-Switch</h2>
+      <div id="agent-list" class="stack"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Attack &amp; Governance Scenarios</h2>
+      <div class="btn-row">
+        <button id="atk-bad-work" type="button">Run Bad Work</button>
+        <button id="atk-fake-review" type="button">Run Fake Review</button>
+        <button id="atk-impersonation" type="button">Run Impersonation</button>
+        <button id="atk-tamper-db" type="button">Tamper Audit Log</button>
+      </div>
+      <pre id="attack-output">Ready. Select an attack scenario or toggle an agent kill-switch.</pre>
+    </section>
+
+    <section class="card wide">
+      <h2>3. Hash-Chained Audit Trace</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Event</th>
+              <th>Actor</th>
+              <th>Prev Hash</th>
+              <th>Event Hash</th>
+            </tr>
+          </thead>
+          <tbody id="audit-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
