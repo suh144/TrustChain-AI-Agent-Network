@@ -10,7 +10,7 @@
   <header class="topbar">
     <div>
       <h1>TrustChain AI Agent Network</h1>
-      <p class="subtitle">Local EA governance console (simulated mirror of Python/SQLite + Solidity state)</p>
+      <p class="subtitle">Simulated browser mirror of Python/SQLite state + unwired Solidity contracts (not live-RPC deployed)</p>
     </div>
     <div class="actions">
       <button id="btn-reset" type="button">Reset Seed</button>
@@ -32,25 +32,53 @@
         <button id="atk-impersonation" type="button">Run Impersonation</button>
         <button id="atk-tamper-db" type="button">Tamper Audit Log</button>
       </div>
+      <div id="attack-summary" class="outcome-grid"></div>
       <pre id="attack-output">Ready. Select an attack scenario or toggle an agent kill-switch.</pre>
     </section>
 
+    <section class="card">
+      <h2>3. Multi-Agent Task Execution (Simulated)</h2>
+      <div class="btn-row">
+        <input id="task-input" class="task-input" type="text" value="Investigate anomalous outbound API spike" aria-label="Task prompt" />
+        <button id="btn-run-task" class="accent" type="button">Run 3-Agent Task</button>
+      </div>
+      <div id="task-pipeline" class="pipeline"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Solidity Contract Wiring (Simulated Mirror)</h2>
+      <div class="contract-meta">
+        <div><strong>Contracts:</strong> <code>AgentRegistry.sol</code> ↔ <code>ReputationManager.sol</code></div>
+        <div><strong>Mode:</strong> Simulated mirror (no live RPC / testnet broadcast)</div>
+        <div><strong>Verified backend:</strong> Python/SQLite <code>pytest</code> 4/4 passing</div>
+        <div><strong>Latest tx (sim):</strong> <code id="sim-tx">none</code></div>
+        <div><strong>Registered agents:</strong> <code id="sim-agents">coord-1, exec-1, val-1</code></div>
+      </div>
+    </section>
+
     <section class="card wide">
-      <h2>3. Hash-Chained Audit Trace</h2>
+      <div class="section-head">
+        <h2>5. Hash-Chained Audit Trace</h2>
+        <span id="audit-meta" class="muted">0 rows</span>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>#</th>
+              <th>Time</th>
               <th>Event</th>
               <th>Actor</th>
+              <th>Status</th>
               <th>Prev Hash</th>
               <th>Event Hash</th>
+              <th>Inspect</th>
             </tr>
           </thead>
           <tbody id="audit-rows"></tbody>
         </table>
       </div>
+      <pre id="hash-inspector" class="inspector">Click "Inspect" on any row to view full hashes and payload details.</pre>
     </section>
   </main>
 
