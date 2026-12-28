@@ -1,25 +1,26 @@
-# TrustChain AI Agent Network — Architecture
+# Architecture — TrustChain AI Agent Network
 
-## Overview
-TrustChain AI Agent Network uses a layered hybrid architecture to separate **off-chain execution and verification** (Python + SQLite) from **on-chain identity, task anchoring, and reputation state** (Solidity). The design borrows lightweight Enterprise Architecture (EA) governance principles—layering, separation of duties, traceability, and Architecture Decision Records (ADRs)—without adding heavy enterprise infrastructure during hackathon grading.
+## System Layers
+1. **Python Orchestration & Attack Harness (`backend/`):** Separates duties across Coordinator (`coord-1`), Executor (`exec-1`), and Validator (`val-1`) roles alongside agent registry and attack simulation logic.
+2. **SQLite Hash-Chained Audit Trail (`backend/storage.py`):** Persists agent state and links sequential audit records using SHA-256 hash chaining so post-hoc database edits fail integrity verification.
+3. **Solidity Contract Mirrors (`blockchain/contracts/`):** `AgentRegistry.sol` and `ReputationManager.sol` define on-chain identity/ownership and reputation rules as drafted, unwired mirrors (no live RPC or testnet broadcast claimed).
+4. **Static Human-Oversight Console (`frontend/`):** Zero-dependency client-side mirror visualizing kill-switches, a 5-stage task execution pipeline, attack outcomes, simulated contract wiring, and an inspectable audit log.
 
-## Layered Architecture
-- **Discovery & Policy Layer (`backend/registry.py`)**: Tracks agent metadata (`agent_id`, `address`, `role`, `owner`, `capabilities`, `allowed_actions`, `reputation`, `paused`) and filters eligible partners for tasks.
-- **Orchestration & Execution Layer (`backend/agents/coordinator.py`, `executor.py`, `validator.py`, `main.py`)**: Routes work across Coordinator, Executor, and Validator roles, builds canonical payloads, computes `0x`-prefixed SHA-256 hashes, and enforces non-empty / hash-match checks.
-- **Persistence & Audit Layer (`backend/storage.py`)**: Stores `agents`, `tasks`, `reviews`, and hash-chained `audit_events` in SQLite with atomic updates, idempotent task finalization, and `verify_audit_chain()` tamper detection.
-- **On-Chain Attestation Layer (`blockchain/contracts/AgentRegistry.sol`)**: Models roles, agent records, task anchors, and reputation adjustments (`+10` / `-25` clamped at `0`) as an accountability reference.
-- **Control & Presentation Layer (`frontend/index.html`, `script.js`, `style.css`)**: Client-side demo console for inspecting discovery, kill-switch toggles, attack outcomes, and audit traces using synthetic data.
-- **Verification Layer (`tests/`)**: `pytest` checks covering bad work, fake-review identity recording, impersonation hash tampering, and SQLite audit-chain tamper detection.
+## Verified Security & Integrity Tests (`pytest`)
+| Test File | Coverage | Status |
+| :--- | :--- | :--- |
+| `tests/test_bad_work.py` | Rejects empty executor output | Passing |
+| `tests/test_fake_reviews.py` | Ensures validator identity is recorded by coordinator | Passing |
+| `tests/test_impersonation.py` | Rejects tampered output hashes | Passing |
+| `tests/test_storage_integrity.py` | Detects direct tampering in SQLite SHA-256 audit chain | Passing |
 
-## Governance & Trust Boundaries
-| Boundary / Control | Current Implementation | Gap / Honest Limitation |
-| --- | --- | --- |
-| **Separation of duties** | Distinct Executor, Validator, and Coordinator roles; `onlyValidator` / `onlyOwner` in contract | Off-chain calls are not yet bound to hardware/wallet signatures |
-| **Human-in-the-loop override** | `paused` kill-switch persisted in SQLite + UI toggle | No RBAC, MFA, or multi-approver sign-off |
-| **Auditability & integrity** | Append-only `audit_events` with `prev_hash` / `event_hash` chain and `tasks` / `reviews` tables | Local SQLite only; no distributed SIEM or WORM storage |
-| **Incentive & Sybil defense** | Reputation deltas and `reviews` tracking with `verified_validator` flag | No stake slashing or stake-weighted quorum yet |
+## Known Limitations
+- **Simulation vs. Verified Runtime:** `frontend/` runs purely in-memory in the browser using a lightweight offline hash; real SHA-256 tamper-detection verification runs in `backend/storage.py` via `pytest`.
+- **Fake-Review Mitigation:** Unverified reviews are flagged (`FLAGGED_UNVERIFIED`) rather than automatically slashed until stake-weighted quorum is implemented.
+- **No Live RPC / Signing:** Wallet broadcasting, Hardhat deployment, and EIP-712 typed-data signing are not wired into the hackathon build.
 
-## Architecture Decision Records (ADRs)
-- **ADR-01 — SQLite over PostgreSQL for grading:** Chosen for zero-server setup, deterministic local runs, and transactional audit logging. Multi-node PostgreSQL is left out for target-state scaling.
-- **ADR-02 — Hash anchoring over full on-chain payloads:** Keeps prompts/outputs off-chain while anchoring integrity checks; cryptographic signing (e.g., EIP-712) and production RPC deployment are left out.
-- **ADR-03 — Client-side demo UI:** Avoids live API/auth failures during judging; explicitly mirrors the Python/SQLite state model rather than acting as a separate backend service.
+## v2 Roadmap
+- Deploy `AgentRegistry.sol` and `ReputationManager.sol` to a local Hardhat node or testnet with unauthorized-update tests.
+- Add content-addressed task attestations (`TaskAttestation.sol`).
+- Enforce EIP-712 typed-data signatures with nonces and expiration timestamps.
+- Implement stake-weighted review quorum (noting that validator collusion remains a broader governance problem beyond smart contracts alone).
