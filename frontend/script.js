@@ -65,7 +65,7 @@ function render() {
         <strong>${a.id}</strong> (${a.role}) — rep: <code>${a.reputation}</code>
         <div class="${a.paused ? "badge-paused" : "badge-ok"}">${a.paused ? "PAUSED (kill-switch active)" : "ACTIVE"}</div>
       </div>
-      <button type="button">${a.paused ? "Resume" : "Kill-Switch"}</button>
+      <button type="button" class="${a.paused ? "accent" : "danger"}">${a.paused ? "Resume" : "Kill-Switch"}</button>
     `;
     row.querySelector("button").addEventListener("click", () => {
       a.paused = !a.paused;
@@ -75,16 +75,20 @@ function render() {
     list.appendChild(row);
   }
 
+  const check = verifyChain();
   const tbody = document.getElementById("audit-rows");
-  tbody.innerHTML = state.audit.map((r) => `
-    <tr>
-      <td>${r.idx}</td>
-      <td>${r.event}</td>
-      <td>${r.actor}</td>
-      <td><code>${r.prevHash.slice(0, 12)}…</code></td>
-      <td><code>${r.eventHash.slice(0, 12)}…</code></td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = state.audit.map((r) => {
+    const tampered = !check.valid && r.idx === check.brokenAt;
+    return `
+      <tr class="${tampered ? "row-tampered" : ""}">
+        <td>${r.idx}</td>
+        <td>${r.event}</td>
+        <td>${r.actor}</td>
+        <td><code>${r.prevHash.slice(0, 12)}…</code></td>
+        <td><code>${r.eventHash.slice(0, 12)}…</code></td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function setOutput(obj) {
